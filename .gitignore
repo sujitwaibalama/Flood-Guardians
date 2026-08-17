@@ -3,6 +3,7 @@ node_modules/
 .DS_Store
 *.log
 *.zip
+!flood-guardians-eb.zip
 npm-debug.log*
 .ebextensions/*.local
 .elasticbeanstalk/*
