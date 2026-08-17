@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Create an account – Flood Guardians</title>
+  <meta name="theme-color" content="#f4f3ef" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+  <script src="/js/theme.js"></script>
+</head>
+<body data-nav="public" data-page="register">
+  <div id="navbar"></div>
+  <main class="container py-5">
+    <div class="auth-shell">
+      <div class="auth-visual">
+        <div>
+          <p class="section-label mb-2">Account</p>
+          <h2>Save a way back.</h2>
+        </div>
+        <p>We keep your name and phone so you can return when a new warning goes out. Gmail is fine.</p>
+      </div>
+      <div class="auth-panel">
+        <h1 class="h3 mb-1">Create an account</h1>
+        <p class="text-muted-fg mb-4">Takes less than a minute.</p>
+        <div id="form-error" class="alert alert-danger d-none"></div>
+        <div id="google-wrap" class="d-none mb-1">
+          <div id="google-btn-register"></div>
+        </div>
+        <div class="auth-divider d-none" id="auth-divider">or email</div>
+        <form id="register-form">
+          <div class="mb-3">
+            <label class="form-label" for="full_name">Full name</label>
+            <input class="form-control" id="full_name" name="full_name" required maxlength="120" autocomplete="name" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="email">Email</label>
+            <input class="form-control" type="email" id="email" name="email" required autocomplete="email" placeholder="you@gmail.com" inputmode="email" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="phone">Phone <span class="text-muted">(optional)</span></label>
+            <input class="form-control" id="phone" name="phone" maxlength="30" autocomplete="tel" />
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="password">Password</label>
+            <input class="form-control" type="password" id="password" name="password" required minlength="8" autocomplete="new-password" />
+            <div class="form-text">At least 8 characters.</div>
+          </div>
+          <button class="btn btn-fg w-100" type="submit" id="submit-btn">Create account</button>
+        </form>
+        <p class="mt-3 mb-0 text-center small">
+          Already have one? <a href="/login.html">Sign in</a>
+        </p>
+      </div>
+    </div>
+  </main>
+  <div id="footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script src="/js/motion.js"></script>
+  <script src="/js/google-auth.js"></script>
+  <script>
+    if (API.isLoggedIn()) {
+      window.location.href = API.isAdmin() ? '/admin/dashboard.html' : '/profile.html';
+    }
+
+    initGoogleAuth({ buttonId: 'google-btn-register', wrapId: 'google-wrap' });
+
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submit-btn');
+      const errBox = document.getElementById('form-error');
+      errBox.classList.add('d-none');
+      setLoading(btn, true, 'Creating account…');
+      try {
+        const payload = {
+          full_name: document.getElementById('full_name').value,
+          email: document.getElementById('email').value.trim(),
+          phone: document.getElementById('phone').value,
+          password: document.getElementById('password').value,
+        };
+        const res = await API.post('/auth/register', payload);
+        API.setAuth(res.data.token, res.data.user);
+        showToast('Account ready');
+        window.location.href = '/alerts.html';
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('d-none');
+      } finally {
+        setLoading(btn, false);
+      }
+    });
+  </script>
+</body>
+</html>

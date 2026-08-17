@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Centre Form – Flood Guardians</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+  <script src="/js/theme.js"></script>
+</head>
+<body data-nav="admin" data-page="centres">
+  <div id="navbar"></div>
+  <main class="container py-4">
+    <div class="page-header">
+      <h1 class="h2" id="page-title">Add evacuation centre</h1>
+      <a href="/admin/centres.html" class="btn btn-outline-secondary btn-sm">Back</a>
+    </div>
+    <div class="card card-fg p-4" style="max-width: 640px;">
+      <div id="form-error" class="alert alert-danger d-none"></div>
+      <form id="centre-form">
+        <div class="mb-3">
+          <label class="form-label" for="name">Name</label>
+          <input class="form-control" id="name" required maxlength="200" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="address">Address</label>
+          <input class="form-control" id="address" required maxlength="255" />
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="district">District</label>
+            <input class="form-control" id="district" required maxlength="100" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="capacity">Capacity</label>
+            <input class="form-control" type="number" min="0" id="capacity" />
+          </div>
+        </div>
+        <div class="row g-3 mt-1">
+          <div class="col-md-6">
+            <label class="form-label" for="contact_number">Contact number</label>
+            <input class="form-control" id="contact_number" maxlength="30" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="status">Status</label>
+            <select class="form-select" id="status">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-fg mt-4" id="save-btn">Save centre</button>
+      </form>
+    </div>
+  </main>
+  <div id="footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script src="/js/motion.js"></script>
+  <script>
+    if (!requireAdmin()) { /* redirected */ }
+    const editId = new URLSearchParams(window.location.search).get('id');
+    if (editId) document.getElementById('page-title').textContent = 'Edit evacuation centre';
+
+    async function loadCentre() {
+      if (!editId) return;
+      const res = await API.get(`/centres/${editId}`);
+      const c = res.data;
+      document.getElementById('name').value = c.name;
+      document.getElementById('address').value = c.address;
+      document.getElementById('district').value = c.district;
+      document.getElementById('capacity').value = c.capacity ?? '';
+      document.getElementById('contact_number').value = c.contact_number || '';
+      document.getElementById('status').value = c.status;
+    }
+
+    document.getElementById('centre-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('form-error');
+      errBox.classList.add('d-none');
+      const btn = document.getElementById('save-btn');
+      setLoading(btn, true, 'Saving…');
+      const payload = {
+        name: document.getElementById('name').value,
+        address: document.getElementById('address').value,
+        district: document.getElementById('district').value,
+        capacity: document.getElementById('capacity').value,
+        contact_number: document.getElementById('contact_number').value,
+        status: document.getElementById('status').value,
+      };
+      try {
+        if (editId) await API.put(`/centres/${editId}`, payload);
+        else await API.post('/centres', payload);
+        showToast('Centre saved');
+        window.location.href = '/admin/centres.html';
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('d-none');
+      } finally {
+        setLoading(btn, false);
+      }
+    });
+
+    loadCentre().catch((err) => showToast(err.message, 'error'));
+  </script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Email notices – Flood Guardians</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+  <script src="/js/theme.js"></script>
+</head>
+<body data-nav="admin" data-page="notify">
+  <div id="navbar"></div>
+  <main class="container py-4">
+    <div class="page-header">
+      <div>
+        <p class="section-label mb-1">Amazon SNS</p>
+        <h1 class="h2">Email people</h1>
+        <p class="text-muted-fg mb-0">Send a notice to everyone who confirmed email. Publishing a warning also uses this path.</p>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4" id="sns-stats">
+      <div class="col-12 text-muted">Checking Amazon SNS…</div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card card-fg p-4">
+          <h2 class="h5 mb-3" style="font-weight:400">Write a notice</h2>
+          <div id="form-error" class="alert alert-danger d-none"></div>
+          <div id="form-ok" class="alert alert-success d-none"></div>
+          <form id="send-form">
+            <div class="mb-3">
+              <label class="form-label" for="subject">Subject</label>
+              <input class="form-control" id="subject" maxlength="100" required placeholder="Flood warning — Bagmati" />
+            </div>
+            <div class="mb-4">
+              <label class="form-label" for="message">Message</label>
+              <textarea class="form-control" id="message" rows="8" maxlength="4000" required placeholder="What people should do, and where."></textarea>
+            </div>
+            <button class="btn btn-fg" type="submit" id="send-btn">Send through Amazon SNS</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card card-fg p-4 mb-3">
+          <h2 class="h5 mb-2" style="font-weight:400">Invite everyone</h2>
+          <p class="text-muted-fg small">Amazon emails each person a confirm link. Until they click it, they will not get notices.</p>
+          <button class="btn btn-fg-outline" type="button" id="invite-all-btn">Invite people who are not on the list</button>
+        </div>
+        <div class="card card-fg p-4">
+          <h2 class="h5 mb-2" style="font-weight:400">How this works</h2>
+          <p class="text-muted-fg small mb-0">
+            The app publishes to an SNS topic. SNS emails every confirmed Gmail (or other address) on that topic.
+            Locally, if SNS is not set, publish still works and email is skipped.
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script src="/js/motion.js"></script>
+  <script>
+    if (!requireAdmin()) { /* redirected */ }
+
+    async function loadStatus() {
+      const mount = document.getElementById('sns-stats');
+      try {
+        const res = await API.get('/admin/notifications/status');
+        const sns = res.data.sns || {};
+        const c = res.data.counts || {};
+        const ready = sns.configured;
+        mount.innerHTML = `
+          <div class="col-6 col-lg-3">
+            <div class="card card-fg stat-card p-3">
+              <div class="stat-label">Notify path</div>
+              <div class="stat-value h4 mb-0">${ready ? 'On' : 'Off'}</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="card card-fg p-3">
+              <div class="stat-label">SNS / SQS / S3 / Lambda</div>
+              <div class="small mt-1">${sns.sns || 'off'} · ${sns.sqs || 'off'} · ${sns.s3 || 'off'} · ${sns.lambda || 'off'}</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="card card-fg stat-card p-3">
+              <div class="stat-label">Confirmed</div>
+              <div class="stat-value h4 mb-0">${c.subscribed || 0}</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="card card-fg stat-card p-3">
+              <div class="stat-label">Waiting to confirm</div>
+              <div class="stat-value h4 mb-0">${c.pending || 0}</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="card card-fg stat-card p-3">
+              <div class="stat-label">Not invited</div>
+              <div class="stat-value h4 mb-0">${c.none || 0}</div>
+            </div>
+          </div>
+          ${ready ? '' : '<div class="col-12"><div class="alert alert-warning mb-0">Notify is off. After you deploy the Task #2 stack, set SQS_QUEUE_URL, SNS_TOPIC_ARN and S3_BUCKET on Elastic Beanstalk. The public site still runs without them.</div></div>'}`;
+      } catch (err) {
+        mount.innerHTML = `<div class="col-12 alert alert-danger">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    document.getElementById('send-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('send-btn');
+      const errBox = document.getElementById('form-error');
+      const okBox = document.getElementById('form-ok');
+      errBox.classList.add('d-none');
+      okBox.classList.add('d-none');
+      setLoading(btn, true, 'Sending…');
+      try {
+        const res = await API.post('/admin/notifications/send', {
+          subject: document.getElementById('subject').value,
+          message: document.getElementById('message').value,
+        });
+        okBox.textContent = res.message || 'Sent.';
+        okBox.classList.remove('d-none');
+        document.getElementById('send-form').reset();
+        showToast('Notice handed to Amazon SNS');
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('d-none');
+      } finally {
+        setLoading(btn, false);
+      }
+    });
+
+    document.getElementById('invite-all-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('invite-all-btn');
+      setLoading(btn, true, 'Inviting…');
+      try {
+        const res = await API.post('/admin/notifications/invite-all');
+        showToast(res.message || 'Invites sent');
+        loadStatus();
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        setLoading(btn, false);
+      }
+    });
+
+    loadStatus();
+  </script>
+</body>
+</html>

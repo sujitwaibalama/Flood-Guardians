@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flood Guardians – Flood warnings for Nepal</title>
+  <meta name="description" content="Current flood warnings, open shelters, and household steps for communities across Nepal." />
+  <meta name="theme-color" content="#f4f3ef" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+  <script src="/js/theme.js"></script>
+</head>
+<body data-nav="public" data-page="home">
+  <div id="navbar"></div>
+
+  <section class="hero">
+    <div class="container">
+      <div class="hero-split">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            Live across Nepal
+          </div>
+          <h1>Know when to leave. Know where to go.</h1>
+          <p class="lead">
+            Current flood warnings, open shelters, and what to do at home —
+            updated by district officers, not rumours.
+          </p>
+          <div class="hero-actions">
+            <a href="/alerts.html" class="btn btn-hero-primary">See current warnings</a>
+            <a href="/centres.html" class="btn btn-hero-secondary">Find a shelter</a>
+          </div>
+        </div>
+
+        <div class="desk" id="watch-desk" aria-label="Current situation">
+          <div class="desk-bar">
+            <span>Situation now</span>
+            <span class="desk-status"><i></i> Live</span>
+          </div>
+          <div class="desk-body">
+            <div class="desk-chat" id="desk-chat"></div>
+            <aside class="desk-side">
+              <div>
+                <div class="desk-meta">Highest level</div>
+                <div class="desk-meter" aria-hidden="true">
+                  <div class="desk-meter-fill" id="desk-fill"></div>
+                </div>
+              </div>
+              <div>
+                <div class="desk-meta">In force<strong id="desk-level">Checking…</strong></div>
+              </div>
+              <div class="desk-chips" id="desk-chips"></div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section class="section-block">
+      <div class="container">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v18M6 8h12M8 13h8M10 18h4"/></svg>
+              </div>
+              <h3>Warnings you can act on</h3>
+              <p>Each notice names the area, the level, and what to do. Only officers can put one on the board.</p>
+            </article>
+          </div>
+          <div class="col-md-4">
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11 12 4l8 7v9H4z"/></svg>
+              </div>
+              <h3>A shelter near you</h3>
+              <p>Open halls and relief sites by district, with a phone number and how many people they can take.</p>
+            </article>
+          </div>
+          <div class="col-md-4">
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="4" width="14" height="16" rx="1.5"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+              </div>
+              <h3>What to do at home</h3>
+              <p>Short steps for before the rain, while water is rising, and after it falls — including a 72-hour kit.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block pt-0">
+      <div class="container">
+        <div class="page-header">
+          <div>
+            <p class="section-label mb-1">Now</p>
+            <h2>On the board</h2>
+          </div>
+          <a href="/alerts.html" class="btn btn-fg-outline btn-sm">All warnings</a>
+        </div>
+        <div id="latest-alerts" class="row g-3">
+          <div class="col-12 text-center py-4 text-muted">Loading warnings…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block pt-0">
+      <div class="container">
+        <div class="row g-4 align-items-start">
+          <div class="col-lg-5">
+            <p class="section-label">If rain is heavy tonight</p>
+            <h2 class="mb-3">Three things, in this order.</h2>
+            <p class="text-muted-fg mb-0">Read the level, pick a shelter, then keep moving. Do not wait for a neighbour to decide.</p>
+          </div>
+          <div class="col-lg-7">
+            <div class="steps">
+              <div class="step">
+                <div>
+                  <h3>Read the level</h3>
+                  <p>Danger — leave low ground now. Warning — pack and stay ready. Alert — watch the river and the next update.</p>
+                </div>
+              </div>
+              <div class="step">
+                <div>
+                  <h3>Pick a shelter</h3>
+                  <p>Open the list for your district. Write the phone number on paper. Phones die in the wet.</p>
+                </div>
+              </div>
+              <div class="step">
+                <div>
+                  <h3>Keep your details here</h3>
+                  <p>An account saves your name and phone so you can come back quickly when a new warning goes out.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block pt-0">
+      <div class="container">
+        <div class="emergency-strip">
+          <div class="row g-3 align-items-center">
+            <div class="col-lg-4">
+              <p class="section-label mb-2">If someone is in danger</p>
+              <h2>Call first. Then move.</h2>
+              <p class="mb-0">Do not walk or drive through flood water. It is deeper and faster than it looks.</p>
+            </div>
+            <div class="col-lg-8">
+              <div class="row g-2">
+                <div class="col-6 col-md-3"><div class="helpline"><div class="num">100</div><div class="lbl">Police</div></div></div>
+                <div class="col-6 col-md-3"><div class="helpline"><div class="num">102</div><div class="lbl">Ambulance</div></div></div>
+                <div class="col-6 col-md-3"><div class="helpline"><div class="num">101</div><div class="lbl">Fire</div></div></div>
+                <div class="col-6 col-md-3"><div class="helpline"><div class="num">114</div><div class="lbl">Disaster</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script src="/js/motion.js"></script>
+  <script>
+    const LEVEL_RANK = { Danger: 3, Warning: 2, Alert: 1 };
+
+    function playDesk(alerts) {
+      const chat = document.getElementById('desk-chat');
+      const chips = document.getElementById('desk-chips');
+      const fill = document.getElementById('desk-fill');
+      const levelEl = document.getElementById('desk-level');
+      if (!chat) return;
+
+      const highest = (alerts || []).reduce((best, a) => {
+        return (LEVEL_RANK[a.level] || 0) > (LEVEL_RANK[best] || 0) ? a.level : best;
+      }, 'Clear');
+      const top = (alerts || []).find((a) => a.level === highest);
+
+      fill.className = 'desk-meter-fill is-' + highest.toLowerCase();
+      levelEl.textContent = highest === 'Clear' ? 'Quiet' : highest;
+
+      const script = [
+        { type: 'you', delay: 200, html: '<div class="who">You</div>What should I watch tonight?' },
+        {
+          type: 'bot',
+          delay: 900,
+          html: '<div class="who">Flood Guardians</div>Here is what officers have published. Nothing else is shown.',
+        },
+        {
+          type: 'bot',
+          delay: 1800,
+          html: top
+            ? `<div class="who">Flood Guardians</div>${escapeHtml(highest)} on ${escapeHtml(top.affected_area)}.`
+            : '<div class="who">Flood Guardians</div>No warning is in force. Stay ready for the next update.',
+        },
+      ];
+
+      chat.innerHTML = '';
+      script.forEach((step) => {
+        setTimeout(() => {
+          const el = document.createElement('div');
+          el.className = 'msg ' + step.type;
+          el.innerHTML = step.html;
+          chat.appendChild(el);
+        }, step.delay);
+      });
+
+      const chipData = (alerts || []).slice(0, 3).map((a) => ({
+        title: a.title,
+        level: a.level,
+      }));
+      if (!chipData.length) {
+        chipData.push({ title: 'No warning in force', level: 'Quiet' });
+      }
+      chips.innerHTML = '';
+      chipData.forEach((c, i) => {
+        setTimeout(() => {
+          const el = document.createElement('div');
+          el.className = 'chip';
+          el.innerHTML = `<b>${escapeHtml(c.title)}</b><em>${escapeHtml(c.level)}</em>`;
+          chips.appendChild(el);
+        }, 1400 + i * 280);
+      });
+    }
+
+    async function loadLatest() {
+      const mount = document.getElementById('latest-alerts');
+      try {
+        const res = await API.get('/alerts');
+        const alerts = res.data || [];
+        playDesk(alerts);
+        const shown = alerts.slice(0, 3);
+        if (!shown.length) {
+          mount.innerHTML = `
+            <div class="col-12">
+              <div class="empty-state">
+                <strong>No warning is in force</strong>
+                <p class="mb-0 mt-2">Read the guides and note the nearest shelter while it is quiet.</p>
+              </div>
+            </div>`;
+          return;
+        }
+        mount.innerHTML = shown.map((a) => `
+          <div class="col-md-4">
+            <article class="card card-fg alert-card-${escapeHtml(a.level)} p-3 p-md-4">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                ${levelBadge(a.level)}
+                <span class="alert-card-meta">${formatDate(a.published_at)}</span>
+              </div>
+              <h3 class="h5 mb-2" style="font-family: var(--fg-display); font-weight:400">${escapeHtml(a.title)}</h3>
+              <p class="small text-muted-fg mb-2">${escapeHtml(a.affected_area)}</p>
+              <p class="mb-0 text-muted-fg">${escapeHtml(a.message).slice(0, 140)}${a.message.length > 140 ? '…' : ''}</p>
+            </article>
+          </div>
+        `).join('');
+      } catch (err) {
+        playDesk([]);
+        mount.innerHTML = `<div class="col-12 alert alert-warning">${escapeHtml(err.message)}</div>`;
+      }
+    }
+    loadLatest();
+  </script>
+</body>
+</html>

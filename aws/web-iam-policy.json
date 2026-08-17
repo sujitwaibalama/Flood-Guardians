@@ -1,0 +1,22 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "EnqueueNotices",
+      "Effect": "Allow",
+      "Action": ["sqs:SendMessage"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "InviteAndListEmail",
+      "Effect": "Allow",
+      "Action": [
+        "sns:Subscribe",
+        "sns:ListSubscriptionsByTopic",
+        "sns:GetSubscriptionAttributes",
+        "sns:Publish"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

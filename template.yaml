@@ -1,0 +1,102 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Flood Guardians Task #2 — notify microservice (API Gateway, Lambda, SQS, SNS, S3)
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 20
+    MemorySize: 256
+    Environment:
+      Variables:
+        SNS_TOPIC_ARN: !Ref WarningsTopic
+        S3_BUCKET: !Ref NoticesBucket
+
+Parameters:
+  StageName:
+    Type: String
+    Default: prod
+
+Resources:
+  WarningsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: flood-guardians-warnings
+      DisplayName: Flood Guardians warnings
+
+  NoticesBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub 'flood-guardians-notices-${AWS::AccountId}-${AWS::Region}'
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  NoticesQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: flood-guardians-notices
+      VisibilityTimeout: 60
+      MessageRetentionPeriod: 345600
+
+  NotifyHttpFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: flood-guardians-notify-http
+      CodeUri: lambda/notify/
+      Handler: index.handler
+      Description: HTTP notify microservice (API Gateway)
+      Policies:
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt WarningsTopic.TopicName
+        - S3WritePolicy:
+            BucketName: !Ref NoticesBucket
+      Events:
+        PostNotify:
+          Type: HttpApi
+          Properties:
+            Path: /notify
+            Method: POST
+            ApiId: !Ref NotifyApi
+
+  NotifyWorkerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: flood-guardians-notify-worker
+      CodeUri: lambda/notify/
+      Handler: index.handler
+      Description: SQS worker — SNS email + S3 archive
+      Policies:
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt WarningsTopic.TopicName
+        - S3WritePolicy:
+            BucketName: !Ref NoticesBucket
+      Events:
+        FromQueue:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt NoticesQueue.Arn
+            BatchSize: 5
+
+  NotifyApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: !Ref StageName
+
+Outputs:
+  NotifyApiUrl:
+    Description: Set this as NOTIFY_LAMBDA_URL on Elastic Beanstalk (append /notify)
+    Value: !Sub '${NotifyApi.ApiEndpoint}/notify'
+  SqsQueueUrl:
+    Description: Set this as SQS_QUEUE_URL on Elastic Beanstalk
+    Value: !Ref NoticesQueue
+  SnsTopicArn:
+    Description: Set this as SNS_TOPIC_ARN on Elastic Beanstalk
+    Value: !Ref WarningsTopic
+  S3BucketName:
+    Description: Set this as S3_BUCKET on Elastic Beanstalk
+    Value: !Ref NoticesBucket
+  Region:
+    Value: !Ref AWS::Region

@@ -1,0 +1,16 @@
+# If you later use `eb deploy`, keep the bundle as lean as pack-eb.sh.
+*
+!Procfile
+!package.json
+!package-lock.json
+!server.js
+!src/
+!src/**
+!public/
+!public/**
+!sql/
+!sql/**
+!.ebextensions/
+!.ebextensions/**
+!.env.example
+!README.md

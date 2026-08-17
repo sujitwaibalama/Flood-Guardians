@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Profile – Flood Guardians</title>
+  <meta name="theme-color" content="#f4f3ef" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+  <script src="/js/theme.js"></script>
+</head>
+<body data-nav="public" data-page="profile">
+  <div id="navbar"></div>
+  <main class="container py-5">
+    <div class="card card-fg form-card">
+      <p class="section-label mb-2">You</p>
+      <h1 class="h3 mb-1">Your details</h1>
+      <p class="text-muted-fg mb-4">Change your name or phone. Email stays as you signed up.</p>
+      <div id="form-error" class="alert alert-danger d-none"></div>
+      <div id="form-success" class="alert alert-success d-none"></div>
+      <form id="profile-form">
+        <div class="mb-3">
+          <label class="form-label" for="email">Email</label>
+          <input class="form-control" id="email" disabled />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="role">Role</label>
+          <input class="form-control" id="role" disabled />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="full_name">Full name</label>
+          <input class="form-control" id="full_name" required maxlength="120" />
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="phone">Phone</label>
+          <input class="form-control" id="phone" maxlength="30" />
+        </div>
+        <button class="btn btn-fg w-100" type="submit" id="submit-btn">Save changes</button>
+      </form>
+      <hr class="my-4" />
+      <p class="section-label mb-2">Email notices</p>
+      <p class="text-muted-fg small mb-2" id="notify-status">Checking…</p>
+      <button class="btn btn-fg-outline w-100" type="button" id="notify-btn">Get warnings by email</button>
+    </div>
+  </main>
+  <div id="footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script src="/js/motion.js"></script>
+  <script>
+    if (!requireAuth()) { /* redirected */ }
+
+    async function loadProfile() {
+      try {
+        const res = await API.get('/users/me');
+        const u = res.data;
+        document.getElementById('email').value = u.email;
+        document.getElementById('role').value = u.role;
+        document.getElementById('full_name').value = u.full_name;
+        document.getElementById('phone').value = u.phone || '';
+        const status = u.notify_status || 'none';
+        const label = {
+          subscribed: 'You confirmed email. Warnings will reach this address.',
+          pending: 'Check your inbox for an Amazon confirm link, then click it.',
+          failed: 'The last invite did not go through. Try again after SNS is set.',
+          none: 'You are not on the email list yet.',
+        };
+        document.getElementById('notify-status').textContent = label[status] || label.none;
+      } catch (err) {
+        if (err.status === 401) {
+          API.clearAuth();
+          window.location.href = '/login.html';
+        }
+      }
+    }
+
+    document.getElementById('profile-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submit-btn');
+      const errBox = document.getElementById('form-error');
+      const okBox = document.getElementById('form-success');
+      errBox.classList.add('d-none');
+      okBox.classList.add('d-none');
+      setLoading(btn, true, 'Saving…');
+      try {
+        const res = await API.put('/users/me', {
+          full_name: document.getElementById('full_name').value,
+          phone: document.getElementById('phone').value,
+        });
+        const user = API.getUser() || {};
+        user.full_name = res.data.full_name;
+        localStorage.setItem('fg_user', JSON.stringify(user));
+        okBox.textContent = 'Profile updated.';
+        okBox.classList.remove('d-none');
+        renderNavbar();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('d-none');
+      } finally {
+        setLoading(btn, false);
+      }
+    });
+
+    document.getElementById('notify-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('notify-btn');
+      setLoading(btn, true, 'Asking Amazon…');
+      try {
+        const res = await API.post('/users/me/notify');
+        showToast(res.data && res.data.status === 'pending'
+          ? 'Check your email and confirm the Amazon link'
+          : 'Email notices updated');
+        loadProfile();
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        setLoading(btn, false);
+      }
+    });
+
+    loadProfile();
+  </script>
+</body>
+</html>
